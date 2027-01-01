@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>과일밭 놀이터</title>
+<meta name="claude:search" content="7세 아이와 부모가 함께 하는 사고력 놀이 모음. 화살표 길 찾기, 줄 세우기, 샌드위치 만들기, 바구니 나누기, 과일 스도쿠, 저울 추리, 규칙 맞히기, 패턴 잇기 여덟 가지 놀이가 각각 8단계로 있다. 과일 스티커북 느낌의 밝은 화면이며 언플러그드 코딩, 논리 퍼즐, 유아 사고력 게임으로도 부를 수 있다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* 과일 스티커북: 연한 새잎색 종이 위에 굵은 잉크 테두리 스티커. 한 화면 한 과제, 세로 1열 */
+  --bg:#EEF7E4; --paper:#FFFFFF; --ink:#1E3A2B; --soft:#5E7A69; --line:#CFE3C2;
+  --go:#FF8A3D;
+  --c-path:#2B9C6A; --c-sort:#3587CF; --c-sand:#EBA300; --c-rule:#8A5AD1;
+  --c-sudo:#DB5A8A; --c-scale:#1996A6; --c-guess:#A9682A; --c-patt:#D2452F;
+  --display:'Jua','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --body:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;word-break:keep-all}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--go);outline-offset:3px}
+[hidden]{display:none!important}
+#app{max-width:560px;margin:0 auto;padding:20px 16px 32px;min-height:100%}
+h1,h2,.display{font-family:var(--display);font-weight:400;text-wrap:balance}
+.sticker{background:var(--paper);border:3px solid var(--ink);border-radius:20px;box-shadow:4px 5px 0 var(--ink)}
+.top{display:flex;align-items:center;gap:10px}
+.back{flex:none;width:56px;height:56px;border:3px solid var(--ink);border-radius:16px;background:var(--paper);font-size:22px}
+.top h2{flex:1;margin:0;font-size:24px;min-width:0}
+.tip{margin:0;padding:10px 14px;border-left:5px solid var(--c);background:rgba(255,255,255,.6);border-radius:0 12px 12px 0;font-size:15px;color:var(--soft)}
+.tip b{color:var(--ink);font-family:var(--display);font-weight:400}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.shake{animation:shake .4s}
+.pop{animation:pop .35s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<style>
+#home header{display:flex;flex-direction:column;gap:4px;margin-bottom:20px}
+#home h1{font-size:40px;line-height:1.1;margin:0}
+#home h1 span{display:inline-block;transform:rotate(-8deg)}
+#home .sub{color:var(--soft);margin:0}
+.cards{display:flex;flex-direction:column;gap:14px}
+.card{display:flex;align-items:center;gap:14px;padding:14px 16px;text-align:left;width:100%;transition:transform .08s,box-shadow .08s}
+.card:active{transform:translate(3px,4px);box-shadow:1px 1px 0 var(--ink)}
+.card .emo{flex:none;width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:36px;background:var(--c);transform:rotate(-5deg);border:3px solid var(--ink)}
+.card .txt{display:flex;flex-direction:column;min-width:0;flex:1}
+.card .area{font-family:var(--display);font-size:14px;color:var(--c)}
+.card .name{font-family:var(--display);font-size:24px;line-height:1.2}
+.card .desc{font-size:15px;color:var(--soft)}
+.card .dots{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.card .dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);background:var(--bg)}
+.card .dots i.on{background:var(--c)}
+.note{margin-top:20px;font-size:14px;color:var(--soft)}
+</style>
+<section id="home">
+  <header>
+    <h1>과일밭 놀이터 <span>🍎</span></h1>
+    <p class="sub">엄마 아빠와 같이 하는 생각 놀이 여덟 가지. 놀이마다 여덟 단계가 있어요.</p>
+  </header>
+  <div class="cards">
+    <button class="card sticker" data-game="path" style="--c:var(--c-path)"><span class="emo">🐿️</span><span class="txt"><span class="area">차례대로 · 되풀이</span><span class="name">길 찾기</span><span class="desc">화살표를 순서대로 놓아 과일까지</span><span class="dots" data-dots="path"></span></span></button>
+    <button class="card sticker" data-game="sort" style="--c:var(--c-sort)"><span class="emo">📏</span><span class="txt"><span class="area">비교하고 바꾸기</span><span class="name">줄 세우기</span><span class="desc">둘씩 자리를 바꿔 순서대로 정렬</span><span class="dots" data-dots="sort"></span></span></button>
+    <button class="card sticker" data-game="sand" style="--c:var(--c-sand)"><span class="emo">🥪</span><span class="txt"><span class="area">순서 지키기 · 고치기</span><span class="name">샌드위치 만들기</span><span class="desc">주문과 똑같이 아래부터 쌓기</span><span class="dots" data-dots="sand"></span></span></button>
+    <button class="card sticker" data-game="rule" style="--c:var(--c-rule)"><span class="emo">🧺</span><span class="txt"><span class="area">만약 ~라면</span><span class="name">바구니 나누기</span><span class="desc">규칙을 보고 알맞은 바구니에 담기</span><span class="dots" data-dots="rule"></span></span></button>
+    <button class="card sticker" data-game="sudo" style="--c:var(--c-sudo)"><span class="emo">🧩</span><span class="txt"><span class="area">단서로 좁혀 가기</span><span class="name">과일 스도쿠</span><span class="desc">줄마다 과일이 겹치지 않게 채우기</span><span class="dots" data-dots="sudo"></span></span></button>
+    <button class="card sticker" data-game="scale" style="--c:var(--c-scale)"><span class="emo">⚖️</span><span class="txt"><span class="area">이어서 미루어 알기</span><span class="name">저울 추리</span><span class="desc">저울을 보고 무게 순서 알아내기</span><span class="dots" data-dots="scale"></span></span></button>
+    <button class="card sticker" data-game="guess" style="--c:var(--c-guess)"><span class="emo">🔍</span><span class="txt"><span class="area">규칙 찾아내기</span><span class="name">규칙 맞히기</span><span class="desc">담긴 것을 보고 숨은 규칙 맞히기</span><span class="dots" data-dots="guess"></span></span></button>
+    <button class="card sticker" data-game="patt" style="--c:var(--c-patt)"><span class="emo">🔁</span><span class="txt"><span class="area">되풀이 찾기</span><span class="name">패턴 잇기</span><span class="desc">되풀이되는 줄의 빈칸 채우기</span><span class="dots" data-dots="patt"></span></span></button>
+  </div>
+  <p class="note">단계는 아무 데서나 시작할 수 있어요. 끝낸 단계는 이 기기에 표시해 둡니다.</p>
+</section>
+
+<style>
+#levels{display:flex;flex-direction:column;gap:16px}
+.lvgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lv{display:flex;align-items:center;gap:10px;min-height:68px;padding:8px 12px;border:3px solid var(--ink);border-radius:18px;background:var(--paper);text-align:left}
+.lv .n{flex:none;width:40px;height:40px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-family:var(--display);font-size:22px;border:2px solid var(--ink)}
+.lv.done .n{background:var(--c);color:#fff}
+.lv .l{font-size:15px;line-height:1.25;min-width:0}
+</style>
+<section id="levels" hidden>
+  <div class="top"><button class="back" id="lvback" aria-label="처음으로">←</button><h2 id="lvname"></h2></div>
+  <div class="lvgrid" id="lvgrid"></div>
+  <p class="tip"><b>함께 이야기해요</b> <span id="lvtip"></span></p>
+</section>
+
+<style>
+#play{display:flex;flex-direction:column;gap:14px}
+.basket{display:flex;gap:4px}
+.basket span{width:30px;height:30px;border-radius:50%;border:2px dashed var(--soft);display:grid;place-items:center;font-size:19px}
+.basket span.got{border:2px solid var(--ink);background:var(--paper)}
+.prompt{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:16px;background:var(--c);color:#fff}
+.prompt p{flex:1;margin:0;font-family:var(--display);font-size:20px;line-height:1.3}
+.say{flex:none;width:56px;height:56px;border-radius:50%;border:3px solid var(--ink);background:#fff;font-size:22px}
+#stage{padding:18px 14px;display:flex;flex-direction:column;align-items:center;gap:16px;min-height:320px}
+#fb{min-height:30px;margin:0;text-align:center;font-family:var(--display);font-size:20px}
+.tile{min-width:56px;min-height:56px;padding:4px 10px;border:3px solid var(--ink);border-radius:16px;background:var(--bg);font-family:var(--display);font-size:28px;line-height:1}
+.tile.on{background:var(--c);color:#fff}
+.tile.go{background:var(--go);color:#fff;padding:4px 20px;font-size:22px}
+.pad{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+
+/* 길 찾기 */
+.grid{display:grid;gap:5px;width:100%;max-width:310px}
+.grid div{aspect-ratio:1;border:3px solid var(--line);border-radius:12px;display:grid;place-items:center;font-size:30px;background:var(--bg)}
+.grid.n5 div{font-size:24px;border-radius:10px}
+.grid.n6,.grid.n7{gap:4px}.grid.n6 div{font-size:20px;border-radius:9px;border-width:2px}
+.grid.n7 div{font-size:17px;border-radius:8px;border-width:2px}
+.grid div.me{border-color:var(--ink);background:var(--paper)}
+.queue{display:flex;flex-wrap:wrap;gap:4px;min-height:48px;width:100%;padding:6px;border:3px dashed var(--line);border-radius:14px;align-items:center}
+.queue span{min-width:34px;height:34px;padding:0 6px;border-radius:8px;background:var(--ink);color:#fff;display:grid;place-items:center;font-family:var(--display);font-size:18px}
+.queue span.now{background:var(--go)}
+.queue span.empty{background:none;border:2px dashed var(--soft)}
+.queue em{font-style:normal;color:var(--soft);font-size:15px;padding-left:6px}
+
+/* 줄 세우기 */
+.dir{display:flex;align-items:center;gap:10px;color:var(--soft);font-family:var(--display)}
+.dir b{display:inline-block;border-radius:50%;background:var(--c)}
+.dir .s{width:12px;height:12px}.dir .l{width:30px;height:30px}
+.srow{display:flex;gap:6px;width:100%;justify-content:center}
+.stile{flex:1;min-width:0;max-width:72px;height:84px;padding:0;border:3px solid var(--ink);border-radius:14px;background:var(--bg);display:grid;place-items:center;font-family:var(--display);font-size:24px;line-height:1}
+.stile.sel{background:var(--paper);border-color:var(--go);transform:translateY(-8px)}
+.stile.on{background:var(--c);color:#fff}
+.seeds{font-size:20px;min-height:28px;letter-spacing:2px}
+
+/* 샌드위치 */
+.bench{display:flex;gap:14px;width:100%;justify-content:center;align-items:flex-end}
+.col{flex:1;max-width:150px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.col .cap{font-family:var(--display);font-size:16px;color:var(--soft)}
+.stack{display:flex;flex-direction:column-reverse;gap:3px;width:100%;min-height:120px;padding:8px;border-radius:16px;background:var(--bg);border:3px solid var(--line);justify-content:flex-start}
+.layer{height:34px;border-radius:10px;background:var(--paper);border:2px solid var(--ink);display:grid;place-items:center;font-size:22px}
+.layer.bad{border-color:var(--go);background:#FFE7D6}
+.veil .layer span{visibility:hidden}
+.notes{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.skip{font-family:var(--display);font-size:20px;padding:6px 14px;border-radius:999px;background:var(--ink);color:#fff}
+.linkbtn{border:0;background:none;text-decoration:underline;color:var(--soft);font-size:15px;min-height:56px;padding:0 16px}
+
+/* 바구니 나누기 */
+.shp{display:inline-block;width:1em;height:1em;background:var(--k);vertical-align:middle}
+.s-c{border-radius:50%}.s-s{border-radius:14%}.s-t{clip-path:polygon(50% 4%,100% 96%,0 96%)}
+.s-blob{border-radius:58% 42% 55% 45%/48% 60% 40% 52%}
+.shp.sm{transform:scale(.5)}
+.item{font-size:92px;line-height:1;height:100px;display:grid;place-items:center}
+.left{display:flex;gap:6px}
+.left i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.left i.on{background:var(--c)}
+.bins{display:flex;gap:10px;width:100%}
+.bin{flex:1;min-width:0;min-height:120px;padding:8px 4px;border:3px solid var(--ink);border-radius:18px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.bins.n4{gap:6px}.bins.n4 .bin .ic{font-size:30px}
+.bin .ord{font-family:var(--display);font-size:15px;color:var(--soft)}
+.bin .ic{font-size:40px;line-height:1;display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center}
+.bin .ic em{font-style:normal;font-family:var(--display);font-size:15px}
+.bin .rest{font-family:var(--display);font-size:18px;font-weight:400}
+.bin .cnt{font-size:13px;min-height:18px;letter-spacing:1px}
+.not{position:relative;display:inline-block}
+.bin.gbin{justify-content:flex-start;min-height:150px}
+.bin .ex{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;font-size:26px;line-height:1}
+
+/* 과일 스도쿠 */
+.sudo{display:grid;gap:7px;width:100%;max-width:340px;padding:7px;background:var(--ink);border-radius:16px}
+.sudo .box{display:grid;gap:3px}
+.cell{aspect-ratio:1;min-width:0;padding:0;border:0;border-radius:9px;background:var(--paper);font-size:32px;line-height:1;display:grid;place-items:center}
+.cell.given{background:var(--line)}
+.cell.sel{background:#FFE7D6;box-shadow:inset 0 0 0 4px var(--go)}
+.sudo.n6{gap:5px;padding:5px;width:calc(100% + 16px);max-width:420px;margin:0 -8px}
+.sudo.n6 .box{gap:2px}
+.sudo.n6 .cell{font-size:24px;border-radius:7px}
+
+/* 저울 추리 */
+.clues{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px}
+.scl{width:112px;display:flex;flex-direction:column;align-items:center;padding:12px 0 2px}
+.beam{width:100%;display:flex;justify-content:space-between;padding:0 2px;border-bottom:5px solid var(--ink);border-radius:3px;font-size:34px;line-height:1.2}
+.scl.dl .beam{transform:rotate(-11deg)}.scl.dr .beam{transform:rotate(11deg)}
+.scl i{width:0;height:0;border:13px solid transparent;border-top:0;border-bottom:17px solid var(--c)}
+.queue span.fr{background:var(--paper);border:2px solid var(--ink);font-size:22px;min-width:40px;height:40px}
+.queue span.empty{min-width:40px;height:40px}
+
+/* 패턴 잇기 */
+.pseq{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:100%;max-width:340px}
+.pseq div{aspect-ratio:1;border:3px solid var(--line);border-radius:12px;display:grid;place-items:center;background:var(--bg);line-height:1;font-family:var(--display);font-size:24px}
+.pseq .ok{border-color:var(--ink);background:var(--paper)}
+.pseq .cur{border-color:var(--go);background:#FFE7D6;color:var(--go)}
+.pseq .hole{border-style:dashed;color:var(--soft)}
+.z0{font-size:15px}.z1{font-size:25px}.z2{font-size:35px}
+.ptile{width:64px;height:64px;padding:0}
+.not::after{content:'✕';position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:.8em;color:var(--ink)}
+</style>
+<section id="play" hidden>
+  <div class="top">
+    <button class="back" id="back" aria-label="단계 고르기">←</button>
+    <h2 id="gname"></h2>
+    <div class="basket" id="basket" aria-label="모은 과일"></div>
+  </div>
+  <div class="prompt"><p id="ptext"></p><button class="say" id="say" aria-label="소리로 듣기">🔊</button></div>
+  <div class="sticker" id="stage"></div>
+  <p id="fb" aria-live="polite"></p>
+  <p class="tip"><b>함께 이야기해요</b> <span id="tip"></span></p>
+</section>
+
+<style>
+#done{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;padding-top:28px}
+#done h2{font-size:34px;margin:0}
+#done .got{display:flex;gap:8px;font-size:40px;padding:16px 20px}
+#done .tip{text-align:left;width:100%}
+#done .row{display:flex;gap:10px;width:100%}
+#done .row button{flex:1;min-height:60px;border:3px solid var(--ink);border-radius:18px;font-family:var(--display);font-size:20px;background:var(--paper)}
+#done .row .main{background:var(--ink);color:#fff}
+</style>
+<section id="done" hidden>
+  <h2 id="dtitle">함께 해냈어요!</h2>
+  <div class="got sticker" id="dgot"></div>
+  <p class="tip"><b>함께 이야기해요</b> <span id="dtip"></span></p>
+  <div class="row">
+    <button id="tolevels">단계 고르기</button>
+    <button id="next" class="main">다음 단계</button>
+  </div>
+</section>
+
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const rand=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>shuffle(a).slice(0,n);
+const FRUITS=['🍎','🍌','🍇','🍊','🍓','🍉','🍑','🥝'];
+// 작게 그려도 서로 헷갈리지 않는 과일(스도쿠·저울·패턴용)
+const CLEAR=['🍎','🍌','🍇','🍊','🥝','🍉'];
+const PRAISE=['좋아요!','해냈어요!','딱 맞아요!','멋져요!'];
+const ROUNDS=3, LEVELS=8;
+
+let game=null, lv=1, round=0, basket=[], locked=false, token=0, sayFn=null;
+let cleared={path:[],sort:[],sand:[],rule:[],sudo:[],scale:[],guess:[],patt:[]};
+
+function speak(text){
+  try{
+    const s=window.speechSynthesis; if(!s||!window.SpeechSynthesisUtterance) return;
+    s.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='ko-KR'; u.rate=.9;
+    const v=s.getVoices().find(v=>v.lang.replace('_','-').startsWith('ko')); if(v) u.voice=v;
+    s.speak(u);
+  }catch(e){}
+}
+let ac;
+function chime(){
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const t=ac.currentTime;
+    [660,880].forEach((f,i)=>{
+      const o=ac.createOscillator(), g=ac.createGain(), s=t+i*.12;
+      o.frequency.value=f; g.gain.setValueAtTime(.0001,s);
+      g.gain.exponentialRampToValueAtTime(.12,s+.02); g.gain.exponentialRampToValueAtTime(.0001,s+.25);
+      o.connect(g); g.connect(ac.destination); o.start(s); o.stop(s+.3);
+    });
+  }catch(e){}
+}
+
+/* ---------- 놀이와 단계 ---------- */
+const GAMES={
+  path:{name:'길 찾기',color:'var(--c-path)',setup:setupPath,
+    tip:'출발을 누르기 전에 "어디로 갈 것 같아?" 하고 손가락으로 길을 먼저 짚어 보세요.',
+    labels:['아주 넓은 숲','과일 세 개','넓은 숲 블록 아끼기','과일 세 개 블록 아끼기','빽빽한 숲','블록 다섯 개로','더 넓은 숲','과일 네 개']},
+  sort:{name:'줄 세우기',color:'var(--c-sort)',setup:setupSort,
+    tip:'"둘 중에 뭐가 더 커?" 하고 두 개씩 비교하는 말을 같이 해 보세요.',
+    labels:['백까지의 수','가장 적게 바꾸기','옆끼리 아껴 바꾸기','옆끼리 딱 맞게','아무 데나 딱 맞게','큰 수부터 옆끼리','큰 수부터 딱 맞게','모두 뒤섞인 줄']},
+  sand:{name:'샌드위치 만들기',color:'var(--c-sand)',setup:setupSand,
+    tip:'틀렸을 때 "어디가 주문이랑 달라?" 하고 아래부터 하나씩 같이 견주어 보세요.',
+    labels:['두 가지 빼고','다른 재료로 바꾸기','빼고 바꾸고','외워서 빼고 바꾸고','거꾸로 쌓기','두 가지 빼고 바꾸고','거꾸로 빼고 바꾸고','외워서 거꾸로 빼고']},
+  rule:{name:'바구니 나누기',color:'var(--c-rule)',setup:setupRule,
+    tip:'첫째 바구니부터 차례로 "여기에 맞아?" 하고 물어보세요. 규칙은 어른이 읽어 주세요.',
+    labels:['아닌 것 그리고','네 바구니','그리고 다음 또는','네 바구니 크기까지','둘 다 아닌 것','딱 하나만','작고 아닌 것','크기·색·모양 모두']},
+  sudo:{name:'과일 스도쿠',color:'var(--c-sudo)',setup:setupSudo,
+    tip:'놓기 전에 "이 줄에는 뭐가 벌써 있어?" 하고 가로줄, 세로줄, 굵은 네모 칸을 손가락으로 같이 짚어 보세요.',
+    labels:['빈칸 여섯','빈칸 여덟','빈칸 열','빈칸 열둘','큰 판 빈칸 열둘','큰 판 빈칸 열여섯','큰 판 빈칸 스물','큰 판 빈칸 스물넷']},
+  scale:{name:'저울 추리',color:'var(--c-scale)',setup:setupScale,
+    tip:'같은 저울에 올라간 적 없는 두 과일을 골라 "이 둘 중엔 뭐가 더 무거울까?" 하고 물어보세요.',
+    labels:['셋 중 고르기','넷 중 고르기','셋 차례로','넷 차례로','다섯 중 고르기','다섯 차례로','둘째로 무거운 것','여섯 차례로']},
+  guess:{name:'규칙 맞히기',color:'var(--c-guess)',setup:setupGuess,
+    tip:'맞힌 뒤에 "왜 거기라고 생각했어?" 하고 숨은 규칙을 말로 해 보게 하세요.',
+    labels:['색이나 모양','하나만 다른 바구니','크기도 섞여서','두 가지가 다 맞아야','둘 중 하나만 맞아도','크기와 색','세 바구니 차례로','무엇이든 나와요']},
+  patt:{name:'패턴 잇기',color:'var(--c-patt)',setup:setupPatt,
+    tip:'처음부터 소리 내어 같이 읽고, 되풀이되는 덩어리를 손가락으로 묶어 보세요.',
+    labels:['다음 하나','긴 덩어리','가운데 빈칸','다음 두 개','빈칸 두 개','과일과 크기','과일과 크기 빈칸 둘','빈칸 세 개']}
+};
+function show(id){for(const s of ['home','levels','play','done']) $('#'+s).hidden=s!==id; window.scrollTo(0,0)}
+function save(){try{localStorage.setItem('fruitplay.cleared.v2',JSON.stringify(cleared))}catch(e){}}
+function renderHome(){
+  document.querySelectorAll('[data-dots]').forEach(d=>{
+    const c=cleared[d.dataset.dots]||[];
+    d.innerHTML=Array.from({length:LEVELS},(_,i)=>`<i class="${c.includes(i+1)?'on':''}"></i>`).join('');
+  });
+}
+function openLevels(id){
+  game=GAMES[id]; game.id=id; token++;
+  for(const s of ['levels','play','done']) $('#'+s).style.setProperty('--c',game.color);
+  $('#lvname').textContent=game.name; $('#lvtip').textContent=game.tip;
+  $('#lvgrid').innerHTML=game.labels.map((l,i)=>`<button class="lv ${cleared[id].includes(i+1)?'done':''}" data-lv="${i+1}"><span class="n">${i+1}</span><span class="l">${l}</span></button>`).join('');
+  $('#lvgrid').querySelectorAll('.lv').forEach(b=>b.onclick=()=>startLevel(+b.dataset.lv));
+  show('levels');
+}
+function startLevel(l){
+  lv=l; round=0; basket=[]; locked=false; token++;
+  $('#gname').textContent=`${game.name} ${lv}단계`; $('#tip').textContent=game.tip;
+  show('play'); nextRound();
+}
+function nextRound(){
+  if(round>=ROUNDS){
+    if(!cleared[game.id].includes(lv)){cleared[game.id].push(lv); save();}
+    $('#dtitle').textContent=`${lv}단계를 함께 해냈어요!`;
+    $('#dgot').textContent=basket.join(' '); $('#dtip').textContent=game.tip;
+    $('#next').hidden=lv>=LEVELS; show('done'); return;
+  }
+  renderBasket(); fb(''); locked=false; $('#stage').innerHTML=''; game.setup($('#stage'),lv);
+}
+function renderBasket(){
+  $('#basket').innerHTML=Array.from({length:ROUNDS},(_,i)=>`<span class="${basket[i]?'got':''}">${basket[i]||''}</span>`).join('');
+}
+function prompt(text){ $('#ptext').textContent=text; sayFn=()=>speak(text); }
+function fb(msg){ $('#fb').textContent=msg; }
+function win(msg){
+  if(locked) return; locked=true; chime();
+  basket.push(FRUITS[rand(FRUITS.length)]); renderBasket();
+  const last=$('#basket').children[basket.length-1]; if(last) last.classList.add('pop');
+  fb(msg||PRAISE[rand(PRAISE.length)]);
+  const t=token; setTimeout(()=>{ if(t!==token) return; round++; nextRound(); },1300);
+}
+function miss(el,msg){
+  if(el){ el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+  fb(msg);
+}
+
+/* ---------- 길 찾기: 순차, 반복 ---------- */
+const DIRS={'↑':[-1,0],'↓':[1,0],'←':[0,-1],'→':[0,1]};
+// n 판 크기 · t 나무 수 · f 과일 수 · min 최소 걸음 수 · seg 꺾는 횟수 고정 · rep "+1" 블록 · slots 칸 제한
+const PATH=[
+  {n:6,t:9,f:1,min:7},
+  {n:5,t:5,f:3,min:7},
+  {n:6,t:9,f:2,min:8,rep:true,slots:6},
+  {n:6,t:8,f:3,min:9,rep:true,slots:7},
+  {n:6,t:12,f:3,min:10},
+  {n:6,t:10,f:2,min:9,rep:true,slots:5},
+  {n:7,t:12,f:3,min:11,rep:true,slots:7},
+  {n:7,t:14,f:4,min:12,rep:true,slots:8}
+];
+const FREE=24;   // 칸 제한이 없는 단계에서 놓을 수 있는 화살표 수
+function genPath(level){
+  const cfg=PATH[level-1], N=cfg.n, D=Object.values(DIRS);
+  let S,Gs,walls;
+  const step=(p,d)=>{const r=Math.floor(p/N)+d[0], c=p%N+d[1]; return r<0||c<0||r>=N||c>=N?-1:r*N+c};
+  const dist=(a,b)=>{const seen=new Map([[a,0]]), qu=[a]; while(qu.length){const p=qu.shift(); if(p===b) return seen.get(p);
+    for(const d of D){const np=step(p,d); if(np<0||walls.has(np)||seen.has(np)) continue; seen.set(np,seen.get(p)+1); qu.push(np);} } return -1};
+  // 한 방향으로 쭉 가는 것을 한 블록으로 셀 때 필요한 최소 블록 수
+  const segs=(a,b)=>{ if(a===b) return 0; let cur=[a], seen=new Set([a]), k=0;
+    while(cur.length){ k++; const nx=[]; for(const p of cur) for(const d of D){ let q=step(p,d);
+      while(q>=0&&!walls.has(q)){ if(q===b) return k; if(!seen.has(q)){seen.add(q); nx.push(q);} q=step(q,d); } } cur=nx; } return -1 };
+  const perms=a=>a.length<2?[a]:a.flatMap((x,i)=>perms([...a.slice(0,i),...a.slice(i+1)]).map(p=>[x,...p]));
+  // 과일을 어떤 순서로든 모두 들르는 가장 짧은 길(못 가면 Infinity)
+  const tour=f=>Math.min(...perms(Gs).map(p=>{ let t=0,a=S; for(const b of p){ const v=f(a,b); if(v<0) return Infinity; t+=v; a=b; } return t; }));
+  const ok=()=>{
+    if(cfg.f===1){ const d=dist(S,Gs[0]); if(d<cfg.min||(!cfg.slots&&d>FREE-4)) return false; const s=segs(S,Gs[0]);
+      if(cfg.seg&&s!==cfg.seg) return false; if(cfg.slots&&(s>cfg.slots||s<2)) return false; return true; }
+    const d=tour(dist); if(d===Infinity||d<cfg.min||(!cfg.slots&&d>FREE-4)) return false;
+    if(cfg.slots&&tour(segs)>cfg.slots) return false;
+    return true;
+  };
+  let tries=0;
+  do{ const cells=shuffle(Array.from({length:N*N},(_,i)=>i)); S=cells[0]; Gs=cells.slice(1,1+cfg.f);
+    walls=new Set(tries++>400?[]:cells.slice(1+cfg.f,1+cfg.f+cfg.t)); }while(!ok()&&tries<800);
+  return {cfg,N,S,Gs,walls,step,valid:ok()};
+}
+function setupPath(stage,level){
+  const {cfg,N,S,Gs,walls,step}=genPath(level);
+  const fruits=pick(FRUITS,cfg.f), MAX=cfg.slots||FREE;
+  let pos=S, got=new Set(), cmds=[], running=false, now=-1;
+  prompt(cfg.slots?(cfg.f>1?'블록을 아껴서 과일을 모두 주워요':'블록을 아껴서 과일까지 가요'):cfg.f>1?'과일을 모두 줍도록 화살표를 놓아요':'다람쥐가 과일까지 가도록 화살표를 놓아요');
+  stage.innerHTML=`<div class="grid n${N}" id="grid" style="grid-template-columns:repeat(${N},1fr)"></div>
+    <div class="queue" id="queue"></div>
+    <div class="pad">${Object.keys(DIRS).map(a=>`<button class="tile" data-a="${a}" aria-label="${a}">${a}</button>`).join('')}
+      ${cfg.rep?'<button class="tile" id="rep" aria-label="같은 쪽으로 한 번 더">+1</button>':''}
+      <button class="tile" id="del" aria-label="하나 지우기">⌫</button><button class="tile go" id="run">▶ 출발</button></div>`;
+  const grid=stage.querySelector('#grid'), queue=stage.querySelector('#queue');
+  const draw=()=>{
+    grid.innerHTML=Array.from({length:N*N},(_,i)=>{ const gi=Gs.indexOf(i);
+      return `<div class="${i===pos?'me':''}">${i===pos?'🐿️':gi>=0&&!got.has(i)?fruits[gi]:walls.has(i)?'🌲':''}</div>`}).join('');
+    const tiles=cmds.map((c,i)=>`<span class="${i===now?'now':''}">${c.a}${c.k>1?'×'+c.k:''}</span>`).join('');
+    const empty=cfg.slots?'<span class="empty"></span>'.repeat(MAX-cmds.length):'';
+    queue.innerHTML=cmds.length||cfg.slots?tiles+empty:'<em>화살표를 눌러 길을 만들어요</em>';
+  };
+  const reset=msg=>{ const t=token; setTimeout(()=>{ if(t!==token) return; pos=S; got=new Set(); now=-1; running=false; draw(); },700); miss(grid,msg); };
+  const run=(steps,i)=>{
+    if(i>=steps.length){ reset(cfg.f>1&&got.size?'과일이 아직 남았어요. 길을 더 이어 볼까?':'아직 과일까지 못 갔어요. 화살표를 더 놓아 볼까?'); return; }
+    now=steps[i][1]; const np=step(pos,DIRS[steps[i][0]]);
+    if(np<0||walls.has(np)){ draw(); reset('앗, 막혔어요! 길을 바꿔 볼까?'); return; }
+    pos=np; if(Gs.includes(pos)) got.add(pos); draw();
+    if(got.size===Gs.length){ running=false; win(cfg.f>1?'과일을 모두 주웠어요!':'과일에 도착!'); return; }
+    const t=token; setTimeout(()=>{ if(t===token) run(steps,i+1); },400);
+  };
+  stage.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ if(locked||running) return;
+    if(cmds.length>=MAX){ miss(queue,cfg.rep?'칸이 다 찼어요. +1 블록을 써 볼까?':'화살표 칸이 다 찼어요'); return; }
+    cmds.push({a:b.dataset.a,k:1}); fb(''); draw(); });
+  if(cfg.rep) stage.querySelector('#rep').onclick=()=>{ if(locked||running) return;
+    const c=cmds[cmds.length-1]; if(!c){ miss(queue,'먼저 화살표를 놓아요'); return; } if(c.k<N-1) c.k++; draw(); };
+  stage.querySelector('#del').onclick=()=>{ if(locked||running) return; const c=cmds[cmds.length-1]; if(c&&c.k>1) c.k--; else cmds.pop(); draw(); };
+  stage.querySelector('#run').onclick=()=>{ if(locked||running) return; if(!cmds.length){ miss(queue,'먼저 화살표를 놓아요'); return; }
+    running=true; fb(''); const steps=[]; cmds.forEach((c,i)=>{for(let k=0;k<c.k;k++) steps.push([c.a,i])}); run(steps,0); };
+  draw();
+}
+
+/* ---------- 줄 세우기: 비교, 교환 ---------- */
+// adj 옆끼리만 · desc 큰 것부터 · budget 꼭 필요한 횟수에 더 주는 여유(0이면 딱 맞게) · minSwaps 최소한 이만큼은 바꿔야 하는 문제만
+const SORT=[
+  {n:6,kind:'num',max:100},
+  {n:6,kind:'num',max:50,budget:1,minSwaps:3},
+  {n:6,kind:'num',max:100,adj:true,desc:true,budget:1},
+  {n:7,kind:'num',max:100,adj:true,budget:0},
+  {n:7,kind:'num',max:100,budget:0,minSwaps:4},
+  {n:7,kind:'num',max:100,adj:true,desc:true,budget:0},
+  {n:7,kind:'num',max:100,desc:true,budget:0,minSwaps:5},
+  {n:7,kind:'num',max:100,budget:0,minSwaps:6}
+];
+function genSort(level){
+  const cfg=SORT[level-1], n=cfg.n;
+  const vals=cfg.kind==='num'?pick(Array.from({length:cfg.max},(_,i)=>i+1),n):Array.from({length:n},(_,i)=>i);
+  const goal=[...vals].sort((a,b)=>cfg.desc?b-a:a-b);
+  const rank=v=>goal.indexOf(v);
+  // 옆끼리만 바꿀 때 꼭 필요한 횟수(뒤집힌 짝의 수)
+  const inv=a=>{let k=0; for(let i=0;i<n;i++) for(let j=i+1;j<n;j++) if(rank(a[i])>rank(a[j])) k++; return k};
+  // 아무 둘이나 바꿀 때 꼭 필요한 횟수(n - 순환 수)
+  const swaps=a=>{const seen=new Set(); let c=0; for(let i=0;i<n;i++){ if(seen.has(i)) continue; c++; let j=i; while(!seen.has(j)){seen.add(j); j=rank(a[j]);} } return n-c};
+  let arr; do{arr=shuffle(vals)}while(inv(arr)<Math.min(2,n-1)||swaps(arr)<(cfg.minSwaps||0));
+  const need=(cfg.adj?inv:swaps)(arr);
+  return {cfg,n,vals,goal,arr,need,budget:cfg.budget==null?0:need+cfg.budget};
+}
+function setupSort(stage,level){
+  const g=genSort(level), {cfg,n,goal,budget}=g, fruit=FRUITS[rand(FRUITS.length)];
+  let arr=g.arr;
+  const init=[...arr]; let left=budget, sel=-1;
+  const maxPx=Math.min(58,Math.floor(280/n)-6);
+  const what=cfg.kind==='num'?'수':'것';
+  prompt((cfg.desc?`큰 ${what}부터 작은 ${what} 순서로 줄을 세워요`:`작은 ${what}부터 큰 ${what} 순서로 줄을 세워요`)+(cfg.adj?'. 옆끼리만 바꿀 수 있어요':'')+(budget?`. 새싹 ${budget}개만큼만 바꿀 수 있어요`:''));
+  stage.innerHTML=`<div class="dir">${cfg.desc?'<b class="l"></b> 큰 쪽 ▸▸▸ 작은 쪽 <b class="s"></b>':'<b class="s"></b> 작은 쪽 ▸▸▸ 큰 쪽 <b class="l"></b>'}</div>
+    <div class="srow" id="srow"></div><div class="seeds" id="seeds"></div>`;
+  const row=stage.querySelector('#srow'), seeds=stage.querySelector('#seeds');
+  const draw=done=>{
+    row.innerHTML=arr.map((v,i)=>`<button class="stile ${i===sel?'sel':''} ${done?'on':''}" data-i="${i}">${cfg.kind==='num'?v:`<span style="font-size:${Math.round(18+(maxPx-18)*v/(n-1))}px">${fruit}</span>`}</button>`).join('');
+    seeds.textContent=budget?'🌱'.repeat(left):'';
+    row.querySelectorAll('.stile').forEach(b=>b.onclick=()=>tap(+b.dataset.i));
+  };
+  const tap=i=>{
+    if(locked) return;
+    if(budget&&left<=0) return;
+    if(sel<0){ sel=i; fb(''); draw(); return; }
+    if(sel===i){ sel=-1; draw(); return; }
+    if(cfg.adj&&Math.abs(sel-i)!==1){ sel=-1; draw(); miss(row,'바로 옆 친구끼리만 바꿀 수 있어요'); return; }
+    [arr[sel],arr[i]]=[arr[i],arr[sel]]; sel=-1; if(budget) left--;
+    if(arr.every((v,k)=>v===goal[k])){ draw(true); win('줄을 다 세웠어요!'); return; }
+    draw();
+    if(budget&&left<=0){ miss(row,'바꾸기를 다 썼어요. 처음부터 다시 해 볼까?');
+      const t=token; setTimeout(()=>{ if(t!==token||locked) return; arr=[...init]; left=budget; draw(); },1000); }
+  };
+  draw();
+}
+
+/* ---------- 샌드위치 만들기: 순서, 조건, 디버깅 ---------- */
+const ING=['🥬','🍅','🧀','🥓','🍳','🥒','🧅','🥩'], BREAD='🍞';
+// fill 속 재료 수 · choices 고를 재료 수 · memory 가리고 외워서 · skip 빼는 재료 가짓수 · swap 다른 재료로 바꾸는 가짓수 · dup 같은 재료 여러 번 · flip 위아래 거꾸로
+const SAND=[
+  {fill:5,choices:7,skip:2},
+  {fill:5,choices:7,swap:1},
+  {fill:6,choices:7,skip:1,swap:1,dup:true},
+  {fill:6,choices:8,memory:true,skip:1,swap:1,dup:true},
+  {fill:5,choices:7,flip:true},
+  {fill:6,choices:8,skip:2,swap:1},
+  {fill:6,choices:8,flip:true,skip:1,swap:1},
+  {fill:6,choices:8,memory:true,flip:true,skip:1}
+];
+function genSand(level){
+  const cfg=SAND[level-1], nSkip=cfg.skip||0, nSwap=cfg.swap||0;
+  let fills, kindsUsed;
+  do{
+    if(cfg.dup){ const kinds=pick(ING,3); fills=[]; while(fills.length<cfg.fill){ const k=kinds[rand(3)]; if(k!==fills[fills.length-1]) fills.push(k); } }
+    else fills=pick(ING,cfg.fill);
+    kindsUsed=[...new Set(fills)];
+  }while(kindsUsed.length<nSkip+nSwap);
+  const marked=pick(kindsUsed,nSkip+nSwap), skips=marked.slice(0,nSkip);
+  const others=shuffle(ING.filter(x=>!kindsUsed.includes(x)));
+  const swaps=marked.slice(nSkip).map(a=>[a,others.shift()]);   // [주문에 있는 재료, 대신 넣을 재료]
+  const to=new Map(swaps), order=[BREAD,...fills,BREAD];
+  const want=order.filter(x=>!skips.includes(x)).map(x=>to.get(x)||x);
+  if(cfg.flip) want.reverse();
+  const base=[...kindsUsed,...swaps.map(w=>w[1])];
+  const choices=shuffle([...base,...others.slice(0,Math.max(0,cfg.choices-base.length))]);
+  return {cfg,order,want,choices,skips,swaps};
+}
+function setupSand(stage,level){
+  const {cfg,order,want,choices,skips,swaps}=genSand(level);
+  let build=[], bad=-1;
+  const cnt=n=>n>1?'두 가지':'하나', parts=[];
+  if(cfg.memory) parts.push('주문을 잘 외우고');
+  if(cfg.flip) parts.push('위아래를 거꾸로 뒤집어서');
+  if(skips.length) parts.push(`${cnt(skips.length)}는 빼고`);
+  if(swaps.length) parts.push(`${cnt(swaps.length)}는 바꿔서`);
+  prompt((parts.length?parts.join(', ')+' ':'주문과 똑같이 ')+'아래부터 쌓아요');
+  const notes=[...(cfg.flip?['<div class="skip">🔃 거꾸로 쌓아요</div>']:[]),...skips.map(x=>`<div class="skip">${x} 는 빼 주세요</div>`),...swaps.map(w=>`<div class="skip">${w[0]} 대신 ${w[1]}</div>`)];
+  stage.innerHTML=`<div class="bench">
+      <div class="col"><span class="cap">주문</span><div class="stack" id="order">${order.map(x=>`<div class="layer"><span>${x}</span></div>`).join('')}</div></div>
+      <div class="col"><span class="cap">내 샌드위치</span><div class="stack" id="build"></div></div></div>
+    ${notes.length?`<div class="notes">${notes.join('')}</div>`:''}
+    ${cfg.memory?'<button class="linkbtn" id="peek">주문 다시 보기</button>':''}
+    <div class="pad"><button class="tile" data-x="${BREAD}">${BREAD}</button>${choices.map(x=>`<button class="tile" data-x="${x}">${x}</button>`).join('')}</div>
+    <div class="pad"><button class="tile" id="del" aria-label="맨 위 하나 빼기">⌫</button><button class="tile go" id="check">완성!</button></div>`;
+  const orderEl=stage.querySelector('#order'), buildEl=stage.querySelector('#build');
+  const draw=()=>{ buildEl.innerHTML=build.map((x,i)=>`<div class="layer ${i===bad?'bad':''}"><span>${x}</span></div>`).join(''); };
+  const peek=ms=>{ orderEl.classList.remove('veil'); const t=token; setTimeout(()=>{ if(t===token&&!locked) orderEl.classList.add('veil'); },ms); };
+  if(cfg.memory){ peek(4500); stage.querySelector('#peek').onclick=()=>{ if(!locked) peek(2500); }; }
+  stage.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{ if(locked) return;
+    if(build.length>=want.length+2){ miss(buildEl,'너무 높아요! 주문이랑 견주어 볼까?'); return; }
+    build.push(b.dataset.x); bad=-1; fb(''); draw(); });
+  stage.querySelector('#del').onclick=()=>{ if(locked) return; build.pop(); bad=-1; draw(); };
+  stage.querySelector('#check').onclick=()=>{ if(locked) return;
+    if(!build.length){ miss(buildEl,'먼저 빵부터 놓아요'); return; }
+    let i=0; while(i<want.length&&i<build.length&&want[i]===build[i]) i++;
+    if(i===want.length&&build.length===want.length){ orderEl.classList.remove('veil'); win('주문대로 완성!'); return; }
+    bad=i<build.length?i:-1; draw();
+    if(cfg.memory) peek(2500);
+    miss(buildEl,i>=build.length?'아직 덜 쌓았어요. 위에 더 올려 볼까?'
+      :cfg.flip?`아래에서 ${i+1}번째를 볼까? 주문의 맨 위부터 거꾸로 세어 봐요`
+      :skips.length||swaps.length?`아래에서 ${i+1}번째를 볼까? 빼거나 바꿀 재료도 떠올려 봐요`
+      :`아래에서 ${i+1}번째를 주문이랑 견주어 볼까?`);
+  };
+  draw();
+}
+
+/* ---------- 바구니 나누기: 조건 ---------- */
+const COL={r:['빨강','#E8573A'],b:['파랑','#3587CF'],y:['노랑','#EBA300']};
+const SHP={c:'동그라미',s:'네모',t:'세모'};
+const shape=(c,s,sm)=>`<i class="shp s-${s||'blob'}${sm?' sm':''}" style="--k:${c?COL[c][1]:'#B4C2B8'}"></i>`;
+function makeRule(level){
+  const cs=shuffle(Object.keys(COL)), c=cs[0], c2=cs[1], s=shuffle(Object.keys(SHP))[0], C=COL[c][0], C2=COL[c2][0], S=SHP[s];
+  const rest={icon:'<b class="rest">나머지</b>',test:()=>true};
+  const not=h=>`<span class="not">${h}</span>`;
+  switch(level){
+    case 1: return {text:`${C}이 아닌 ${S}만 첫째 바구니, 나머지는 둘째 바구니`,bins:[{icon:not(shape(c))+'<em>그리고</em>'+shape(null,s),test:x=>x.c!==c&&x.s===s},rest]};
+    case 2: return {text:`${C}이면 첫째. 아니고 ${S}면 둘째. 아니고 ${C2}이면 셋째. 나머지는 넷째`,bins:[{icon:shape(c),test:x=>x.c===c},{icon:shape(null,s),test:x=>x.s===s},{icon:shape(c2),test:x=>x.c===c2},rest]};
+    case 3: return {text:`${C} ${S}는 첫째. 아니고 ${C}이거나 ${S}면 둘째. 나머지는 셋째`,bins:[{icon:shape(c,s),test:x=>x.c===c&&x.s===s},{icon:shape(c)+'<em>또는</em>'+shape(null,s),test:x=>x.c===c||x.s===s},rest]};
+    case 4: return {text:`큰 ${C}은 첫째. 아니고 ${S}면 둘째. 아니고 작으면 셋째. 나머지는 넷째`,sized:true,bins:[{icon:'<em>큰</em>'+shape(c),test:x=>x.big&&x.c===c},{icon:shape(null,s),test:x=>x.s===s},{icon:'<em>작은</em>'+shape(null,null,true),test:x=>!x.big},rest]};
+    case 5: return {text:`${C}도 아니고 ${S}도 아니면 첫째 바구니, 나머지는 둘째 바구니`,bins:[{icon:not(shape(c))+'<em>그리고</em>'+not(shape(null,s)),test:x=>x.c!==c&&x.s!==s},rest]};
+    case 6: return {text:`${C}이나 ${S} 중에 하나만 맞으면 첫째 바구니. 둘 다 맞거나 둘 다 아니면 둘째 바구니`,bins:[{icon:shape(c)+'<em>하나만</em>'+shape(null,s),test:x=>(x.c===c)!==(x.s===s)},rest]};
+    case 7: return {text:`작고 ${C}이 아니면 첫째. 아니고 ${S}면 둘째. 아니고 크면 셋째. 나머지는 넷째`,sized:true,bins:[{icon:'<em>작은</em>'+not(shape(c)),test:x=>!x.big&&x.c!==c},{icon:shape(null,s),test:x=>x.s===s},{icon:'<em>큰</em>'+shape(null,null),test:x=>x.big},rest]};
+    default: return {text:`큰 ${C} ${S}는 첫째. 아니고 ${C}이거나 ${S}면 둘째. 아니고 작으면 셋째. 나머지는 넷째`,sized:true,bins:[{icon:'<em>큰</em>'+shape(c,s),test:x=>x.big&&x.c===c&&x.s===s},{icon:shape(c)+'<em>또는</em>'+shape(null,s),test:x=>x.c===c||x.s===s},{icon:'<em>작은</em>'+shape(null,null,true),test:x=>!x.big},rest]};
+  }
+}
+function genRule(level){
+  const rule=makeRule(level), ck=Object.keys(COL), sk=Object.keys(SHP), COUNT=rule.bins.length>3?8:6;
+  const binOf=x=>rule.bins.findIndex(b=>b.test(x));
+  let items, tries=0;
+  do{ items=Array.from({length:COUNT},()=>({c:ck[rand(3)],s:sk[rand(3)],big:rule.sized?Math.random()<.5:true})); }
+  while(new Set(items.map(binOf)).size<rule.bins.length&&tries++<2000);
+  return {rule,items,binOf,COUNT};
+}
+function setupRule(stage,level){
+  const {rule,items,binOf,COUNT}=genRule(level);
+  let idx=0; const counts=rule.bins.map(()=>0);
+  prompt(rule.text);
+  const ORD=['첫째','둘째','셋째','넷째'];
+  stage.innerHTML=`<div class="left" id="left"></div><div class="item" id="item"></div>
+    <div class="bins n${rule.bins.length}">${rule.bins.map((b,i)=>`<button class="bin" data-b="${i}"><span class="ord">${ORD[i]}</span><span class="ic">${b.icon}</span><span class="cnt"></span></button>`).join('')}</div>`;
+  const itemEl=stage.querySelector('#item'), leftEl=stage.querySelector('#left');
+  const draw=()=>{
+    leftEl.innerHTML=items.map((_,i)=>`<i class="${i<idx?'on':''}"></i>`).join('');
+    const x=items[idx]; itemEl.innerHTML=x?shape(x.c,x.s,!x.big):'🧺'; itemEl.classList.remove('pop'); void itemEl.offsetWidth; itemEl.classList.add('pop');
+    stage.querySelectorAll('.bin').forEach((b,i)=>b.querySelector('.cnt').textContent='●'.repeat(counts[i]));
+  };
+  stage.querySelectorAll('.bin').forEach(b=>b.onclick=()=>{ if(locked||idx>=COUNT) return;
+    const i=+b.dataset.b;
+    if(binOf(items[idx])!==i){ miss(b,'첫째 바구니부터 차례로 따져 볼까?'); return; }
+    counts[i]++; idx++; fb(''); draw();
+    if(idx>=COUNT) win('모두 알맞게 담았어요!');
+  });
+  draw();
+}
+
+/* ---------- 과일 스도쿠: 단서로 좁혀 가기 ---------- */
+// n 판 크기(4는 2×2 네모 칸, 6은 2×3 네모 칸) · blanks 빈칸 수. 답은 항상 하나뿐이다
+const SUDO=[
+  {n:4,blanks:6},{n:4,blanks:8},{n:4,blanks:10},{n:4,blanks:12},
+  {n:6,blanks:12},{n:6,blanks:16},{n:6,blanks:20},{n:6,blanks:24}
+];
+// 각 칸과 같은 가로줄·세로줄·네모 칸에 있는 칸들
+function sudoPeers(N,br,bc){
+  return Array.from({length:N*N},(_,i)=>{ const r=Math.floor(i/N), c=i%N, s=new Set();
+    for(let k=0;k<N;k++){ s.add(r*N+k); s.add(k*N+c); }
+    const r0=r-r%br, c0=c-c%bc; for(let a=0;a<br;a++) for(let b=0;b<bc;b++) s.add((r0+a)*N+c0+b);
+    s.delete(i); return [...s]; });
+}
+// 풀이가 몇 개인지 limit까지만 센다
+function sudoCount(g,peers,N,limit){
+  let at=-1, cand=null;
+  for(let i=0;i<g.length;i++){ if(g[i]>=0) continue;
+    const used=new Set(peers[i].map(p=>g[p])), c=[]; for(let v=0;v<N;v++) if(!used.has(v)) c.push(v);
+    if(!c.length) return 0; if(!cand||c.length<cand.length){ at=i; cand=c; } }
+  if(at<0) return 1;
+  let n=0; for(const v of cand){ g[at]=v; n+=sudoCount(g,peers,N,limit-n); if(n>=limit) break; }
+  g[at]=-1; return n;
+}
+function genSudo(level){
+  const cfg=SUDO[level-1], N=cfg.n, br=2, bc=N/2, peers=sudoPeers(N,br,bc), idx=[...Array(N*N).keys()], vals=[...Array(N).keys()];
+  let sol, puz;
+  for(let t=0;t<80;t++){
+    sol=Array(N*N).fill(-1);
+    const fill=i=>{ if(i===N*N) return true; const used=new Set(peers[i].map(p=>sol[p]));
+      for(const v of shuffle(vals)){ if(used.has(v)) continue; sol[i]=v; if(fill(i+1)) return true; } sol[i]=-1; return false; };
+    fill(0);
+    puz=[...sol]; let out=0;
+    for(const i of shuffle(idx)){ if(out>=cfg.blanks) break; const v=puz[i]; puz[i]=-1;
+      if(sudoCount([...puz],peers,N,2)===1) out++; else puz[i]=v; }
+    if(out>=cfg.blanks) break;
+  }
+  return {cfg,N,br,bc,peers,sol,puz};
+}
+function setupSudo(stage,level){
+  const {N,br,bc,peers,puz}=genSudo(level), fruits=pick(CLEAR,N);
+  const g=[...puz], hist=[]; let sel=g.indexOf(-1);
+  prompt('가로줄, 세로줄, 굵은 네모 칸마다 같은 과일이 한 번씩만 들어가요');
+  stage.innerHTML=`<div class="sudo n${N}" id="sudo" style="grid-template-columns:repeat(${N/bc},1fr)"></div>
+    <div class="pad">${fruits.map((f,v)=>`<button class="tile" data-v="${v}">${f}</button>`).join('')}<button class="tile" id="del" aria-label="놓은 과일 지우기">⌫</button></div>`;
+  const board=stage.querySelector('#sudo'), cellEl=i=>board.querySelector(`[data-i="${i}"]`);
+  const draw=()=>{
+    let h='';
+    for(let R=0;R<N;R+=br) for(let C=0;C<N;C+=bc){ h+=`<div class="box" style="grid-template-columns:repeat(${bc},1fr)">`;
+      for(let a=0;a<br;a++) for(let b=0;b<bc;b++){ const i=(R+a)*N+C+b;
+        h+=`<button class="cell${puz[i]>=0?' given':''}${i===sel?' sel':''}" data-i="${i}" aria-label="${R+a+1}째 줄 ${C+b+1}째 칸">${g[i]>=0?fruits[g[i]]:''}</button>`; }
+      h+='</div>'; }
+    board.innerHTML=h;
+    board.querySelectorAll('.cell').forEach(b=>b.onclick=()=>{ if(locked) return; const i=+b.dataset.i;
+      if(puz[i]>=0){ miss(b,'처음부터 있던 과일은 바꿀 수 없어요'); return; } sel=i; fb(''); draw(); });
+  };
+  stage.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{ if(locked) return; const v=+b.dataset.v;
+    if(sel<0){ miss(board,'먼저 빈칸을 눌러요'); return; }
+    const clash=peers[sel].find(p=>g[p]===v);
+    if(clash!==undefined){ miss(cellEl(clash),'같은 줄이나 같은 네모 칸에 벌써 있어요'); return; }
+    if(g[sel]<0) hist.push(sel); g[sel]=v;
+    if(!g.includes(-1)){ sel=-1; draw(); win('모든 칸을 채웠어요!'); return; }
+    const cur=sel; sel=g.findIndex((x,i)=>x<0&&i>cur); if(sel<0) sel=g.indexOf(-1);
+    fb(''); draw();
+    const stuck=g.findIndex((x,i)=>x<0&&fruits.every((_,k)=>peers[i].some(p=>g[p]===k)));
+    if(stuck>=0) miss(cellEl(stuck),'어떤 과일도 못 놓는 칸이 생겼어요. 놓은 과일을 하나 지워 볼까?');
+  });
+  stage.querySelector('#del').onclick=()=>{ if(locked) return;
+    const i=sel>=0&&puz[sel]<0&&g[sel]>=0?sel:hist[hist.length-1];
+    if(i===undefined){ miss(board,'지울 과일이 없어요'); return; }
+    g[i]=-1; hist.splice(hist.lastIndexOf(i),1); sel=i; fb(''); draw(); };
+  draw();
+}
+
+/* ---------- 저울 추리: 이어서 미루어 알기 ---------- */
+// n 과일 수 · ask 묻는 것(max 가장 무거운, min 가장 가벼운, second 둘째로 무거운, order 무거운 것부터 차례로) · extra 없어도 되는 저울 수
+const SCALE=[
+  {n:3,ask:['max','min']},{n:4,ask:['max','min']},{n:3,ask:['order']},{n:4,ask:['order']},
+  {n:5,ask:['max','min']},{n:5,ask:['order']},{n:5,ask:['second'],extra:1},{n:6,ask:['order'],extra:1}
+];
+function genScale(level){
+  const cfg=SCALE[level-1], n=cfg.n, order=pick(CLEAR,n);   // order: 무거운 것부터
+  const pairs=Array.from({length:n-1},(_,i)=>[i,i+1]);       // 이웃한 둘씩만 견주면 순서가 하나로 정해진다
+  const far=[]; for(let i=0;i<n;i++) for(let j=i+2;j<n;j++) far.push([i,j]);
+  pairs.push(...shuffle(far).slice(0,cfg.extra||0));
+  const clues=shuffle(pairs).map(([h,l])=>({heavy:order[h],light:order[l],heavyLeft:Math.random()<.5}));
+  const ask=cfg.ask[rand(cfg.ask.length)];
+  const answer=ask==='max'?[order[0]]:ask==='min'?[order[n-1]]:ask==='second'?[order[1]]:[...order];
+  return {cfg,order,clues,ask,answer,options:shuffle(order)};
+}
+function setupScale(stage,level){
+  const {clues,ask,answer,options}=genScale(level);
+  let k=0;
+  prompt({max:'저울을 보고 가장 무거운 과일을 골라요',min:'저울을 보고 가장 가벼운 과일을 골라요',second:'저울을 보고 둘째로 무거운 과일을 골라요',order:'저울을 보고 무거운 과일부터 차례로 눌러요'}[ask]);
+  stage.innerHTML=`<div class="clues">${clues.map(c=>{ const [a,b]=c.heavyLeft?[c.heavy,c.light]:[c.light,c.heavy];
+      return `<div class="scl ${c.heavyLeft?'dl':'dr'}"><div class="beam"><span>${a}</span><span>${b}</span></div><i></i></div>`; }).join('')}</div>
+    <div class="skip">${{max:'⬇️ 가장 무거운 것은?',min:'⬆️ 가장 가벼운 것은?',second:'🥈 둘째로 무거운 것은?',order:'⬇️ 무거운 것부터 차례로'}[ask]}</div>
+    ${ask==='order'?'<div class="queue" id="line"></div>':''}
+    <div class="pad">${options.map(f=>`<button class="tile" data-f="${f}">${f}</button>`).join('')}</div>`;
+  const line=stage.querySelector('#line');
+  const draw=()=>{ if(line) line.innerHTML=answer.map((f,i)=>i<k?`<span class="fr">${f}</span>`:'<span class="empty"></span>').join(''); };
+  stage.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ if(locked||b.classList.contains('on')) return;
+    if(b.dataset.f!==answer[k]){ miss(b,'저울에서 아래로 내려간 쪽이 더 무거워요. 다시 볼까?'); return; }
+    b.classList.add('on'); k++; fb(''); draw();
+    if(k>=answer.length) win(ask==='order'?'무게 순서를 알아냈어요!':'맞아요!');
+  });
+  draw();
+}
+
+/* ---------- 규칙 맞히기: 규칙 찾아내기 ---------- */
+// types 숨은 규칙 종류 · sized 크기도 섞기 · k 바구니마다 미리 담아 둘 물건 수 · q 맞힐 물건 수
+const GUESS=[
+  {types:['col3','shp3'],k:2,q:3},
+  {types:['c1','s1'],k:3,q:3},
+  {types:['col3','shp3','size2'],sized:true,k:3,q:4},
+  {types:['and'],sized:true,k:4,q:4},
+  {types:['or'],sized:true,k:4,q:4},
+  {types:['csize'],sized:true,k:4,q:4},
+  {types:['chain'],sized:true,k:3,q:4},
+  {types:['and','or','csize','chain'],sized:true,k:3,q:5}
+];
+function guessRule(type){
+  const cs=shuffle(Object.keys(COL)), ss=shuffle(Object.keys(SHP)), c=cs[0], s=ss[0], big=Math.random()<.5;
+  switch(type){
+    case 'col3': return {B:3,bin:x=>cs.indexOf(x.c)};
+    case 'shp3': return {B:3,bin:x=>ss.indexOf(x.s)};
+    case 'size2': return {B:2,bin:x=>x.big===big?0:1};
+    case 'c1': return {B:2,bin:x=>x.c===c?0:1};
+    case 's1': return {B:2,bin:x=>x.s===s?0:1};
+    case 'and': return {B:2,bin:x=>x.c===c&&x.s===s?0:1};
+    case 'or': return {B:2,bin:x=>x.c===c||x.s===s?0:1};
+    case 'csize': return {B:2,bin:x=>x.c===c&&x.big===big?0:1};
+    default: return {B:3,bin:x=>x.c===c?0:x.s===s?1:2};
+  }
+}
+// 아이가 떠올릴 만한 규칙 전부. 담긴 물건과 맞는 규칙들이 모두 같은 바구니를 가리킬 때만 문제로 낸다
+function guessHyps(B,sized){
+  const cs=Object.keys(COL), ss=Object.keys(SHP), H=[];
+  if(B===2){ const P=[];
+    cs.forEach(c=>P.push(x=>x.c===c)); ss.forEach(s=>P.push(x=>x.s===s));
+    cs.forEach(c=>ss.forEach(s=>{ P.push(x=>x.c===c&&x.s===s); P.push(x=>x.c===c||x.s===s); }));
+    if(sized){ P.push(x=>x.big);
+      cs.forEach(c=>{ P.push(x=>x.c===c&&x.big); P.push(x=>x.c===c&&!x.big); });
+      ss.forEach(s=>{ P.push(x=>x.s===s&&x.big); P.push(x=>x.s===s&&!x.big); }); }
+    P.forEach(p=>{ H.push(x=>p(x)?0:1); H.push(x=>p(x)?1:0); });
+  }else{
+    for(const o of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]){
+      H.push(x=>o[cs.indexOf(x.c)]); H.push(x=>o[ss.indexOf(x.s)]);
+      cs.forEach(c=>ss.forEach(s=>{ H.push(x=>x.c===c?o[0]:x.s===s?o[1]:o[2]); H.push(x=>x.s===s?o[0]:x.c===c?o[1]:o[2]); }));
+    }
+  }
+  return H;
+}
+function genGuess(level){
+  const cfg=GUESS[level-1], id=x=>x.c+x.s+(x.big?1:0);
+  const U=Object.keys(COL).flatMap(c=>Object.keys(SHP).flatMap(s=>(cfg.sized?[true,false]:[true]).map(big=>({c,s,big}))));
+  let out;
+  for(let t=0;t<500;t++){
+    const rule=guessRule(cfg.types[rand(cfg.types.length)]), H=guessHyps(rule.B,cfg.sized);
+    const groups=Array.from({length:rule.B},(_,b)=>shuffle(U.filter(x=>rule.bin(x)===b)));
+    if(groups.some(g=>!g.length)) continue;
+    const examples=groups.map(g=>g.slice(0,Math.max(1,Math.min(cfg.k,g.length-1))));
+    const shown=new Set(examples.flat().map(id)), known=examples.map(e=>[...e]), queries=[];
+    for(const x of shuffle(U.filter(x=>!shown.has(id(x))))){ if(queries.length>=cfg.q) break;
+      const b=rule.bin(x);
+      if(H.some(h=>known.every((e,i)=>e.every(y=>h(y)===i))&&h(x)!==b)) continue;   // 아직 다르게 볼 여지가 있는 물건은 내지 않는다
+      queries.push(x); known[b].push(x); }
+    out={cfg,rule,examples,queries};
+    if(queries.length>=cfg.q&&new Set(queries.map(rule.bin)).size>1) break;
+  }
+  return out;
+}
+function setupGuess(stage,level){
+  const {rule,examples,queries}=genGuess(level);
+  const inBin=examples.map(e=>[...e]); let idx=0;
+  prompt('바구니에 담긴 친구들을 보고, 새 친구가 어느 바구니로 갈지 골라요');
+  const ORD=['첫째','둘째','셋째'];
+  stage.innerHTML=`<div class="left" id="left"></div><div class="item" id="item"></div>
+    <div class="bins n${rule.B}">${inBin.map((_,i)=>`<button class="bin gbin" data-b="${i}"><span class="ord">${ORD[i]}</span><span class="ex"></span></button>`).join('')}</div>`;
+  const itemEl=stage.querySelector('#item'), leftEl=stage.querySelector('#left');
+  const draw=()=>{
+    leftEl.innerHTML=queries.map((_,i)=>`<i class="${i<idx?'on':''}"></i>`).join('');
+    const x=queries[idx]; itemEl.innerHTML=x?shape(x.c,x.s,!x.big):'🧺'; itemEl.classList.remove('pop'); void itemEl.offsetWidth; itemEl.classList.add('pop');
+    stage.querySelectorAll('.bin').forEach((b,i)=>b.querySelector('.ex').innerHTML=inBin[i].map(y=>shape(y.c,y.s,!y.big)).join(''));
+  };
+  stage.querySelectorAll('.bin').forEach(b=>b.onclick=()=>{ if(locked||idx>=queries.length) return;
+    const i=+b.dataset.b;
+    if(rule.bin(queries[idx])!==i){ miss(b,'바구니 안 친구들은 무엇이 같을까? 다시 볼까?'); return; }
+    inBin[i].push(queries[idx]); idx++; fb(''); draw();
+    if(idx>=queries.length) win('숨은 규칙을 찾았어요!');
+  });
+  draw();
+}
+
+/* ---------- 패턴 잇기: 되풀이 찾기 ---------- */
+// units 되풀이 덩어리 모양 · len 줄 길이 · blanks 빈칸 수 · mid 빈칸이 가운데에도 · kinds/sizes 과일과 크기가 서로 다른 박자로 되풀이
+const PATT=[
+  {units:['AAB','ABB','ABC'],len:8,blanks:1},
+  {units:['AABB','ABAC','ABBC'],len:10,blanks:1},
+  {units:['ABC','AABB','ABBC'],len:10,blanks:1,mid:true},
+  {units:['AABC','ABCB','ABAC','ABCD'],len:11,blanks:2},
+  {units:['AABC','ABCB','ABAC','ABCD'],len:12,blanks:2,mid:true},
+  {kinds:2,sizes:3,len:10,blanks:1},
+  {kinds:2,sizes:3,len:12,blanks:2,mid:true},
+  {kinds:3,sizes:2,len:12,blanks:3,mid:true}
+];
+function genPatt(level){
+  const cfg=PATT[level-1], L=cfg.len; let seq, pk, pz=1, choices;
+  if(cfg.units){ const u=cfg.units[rand(cfg.units.length)], fs=pick(CLEAR,4); pk=u.length;
+    seq=Array.from({length:L},(_,i)=>({f:fs[u.charCodeAt(i%pk)-65],z:1}));
+    choices=fs.map(f=>({f,z:1})); }
+  else{ const fs=pick(CLEAR,cfg.kinds), zs=pick([0,1,2],cfg.sizes); pk=cfg.kinds; pz=cfg.sizes;
+    seq=Array.from({length:L},(_,i)=>({f:fs[i%pk],z:zs[i%pz]}));
+    choices=fs.flatMap(f=>zs.map(z=>({f,z}))); }
+  // 빈칸마다, 같은 박자 자리에 보이는 칸이 하나는 있어야 답을 알아낼 수 있다
+  const seen=(i,p,bl)=>seq.some((_,j)=>!bl.includes(j)&&j%p===i%p);
+  let blanks;
+  do{ blanks=cfg.mid?pick(Array.from({length:L-pk},(_,i)=>i+pk),cfg.blanks).sort((a,b)=>a-b):Array.from({length:cfg.blanks},(_,i)=>L-cfg.blanks+i); }
+  while(!blanks.every(i=>seen(i,pk,blanks)&&seen(i,pz,blanks)));
+  return {cfg,seq,blanks,choices:shuffle(choices),pk,pz};
+}
+function setupPatt(stage,level){
+  const {seq,blanks,choices}=genPatt(level); let k=0;
+  const sym=x=>`<span class="z${x.z}">${x.f}</span>`;
+  prompt(blanks.length>1?'되풀이되는 규칙을 찾아 빈칸을 차례로 채워요':'되풀이되는 규칙을 찾아 빈칸에 올 것을 골라요');
+  stage.innerHTML=`<div class="pseq" id="pseq"></div>
+    <div class="pad">${choices.map((x,i)=>`<button class="tile ptile" data-i="${i}">${sym(x)}</button>`).join('')}</div>`;
+  const row=stage.querySelector('#pseq');
+  const draw=()=>{ row.innerHTML=seq.map((x,i)=>{ const b=blanks.indexOf(i);
+    return `<div class="${b<0?'':b<k?'ok':b===k?'cur':'hole'}">${b<0||b<k?sym(x):'?'}</div>`; }).join(''); };
+  stage.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{ if(locked) return;
+    const x=choices[+b.dataset.i], want=seq[blanks[k]];
+    if(x.f!==want.f||x.z!==want.z){ miss(b,x.f===want.f?'과일은 맞아요. 크기를 다시 볼까?':'처음부터 소리 내어 읽어 볼까?'); return; }
+    k++; fb(''); draw();
+    if(k>=blanks.length) win('되풀이 규칙을 찾았어요!');
+  });
+  draw();
+}
+
+/* ---------- 연결 ---------- */
+document.querySelectorAll('.card').forEach(b=>b.onclick=()=>openLevels(b.dataset.game));
+const quiet=()=>{ token++; try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){} };
+$('#lvback').onclick=()=>{ quiet(); renderHome(); show('home'); };
+$('#back').onclick=()=>{ quiet(); openLevels(game.id); };
+$('#tolevels').onclick=()=>openLevels(game.id);
+$('#next').onclick=()=>startLevel(Math.min(LEVELS,lv+1));
+$('#say').onclick=()=>{ if(sayFn) sayFn(); };
+
+const hot=window.claude&&window.claude.hot;
+function boot(d){
+  let c=d&&d.cleared2;
+  if(!c) try{c=JSON.parse(localStorage.getItem('fruitplay.cleared.v2'))}catch(e){}
+  if(c&&typeof c==='object') for(const k of Object.keys(cleared)) if(Array.isArray(c[k])) cleared[k]=c[k].filter(n=>Number.isInteger(n)&&n>=1&&n<=LEVELS);
+  renderHome();
+}
+try{ hot&&hot.snapshot&&hot.snapshot(()=>({cleared2:cleared})); }catch(e){}
+if(hot&&hot.ready) hot.ready(boot); else boot((hot&&hot.data)||{});
+</script>
+</body>
+</html>
